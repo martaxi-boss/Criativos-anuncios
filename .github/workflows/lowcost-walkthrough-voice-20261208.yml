@@ -1,0 +1,61 @@
+name: Lowcost walkthrough approved male voice 20261208
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/lowcost-walkthrough-voice-20261208.yml']
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install existing Piper renderer dependencies
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check --no-input -q piper-tts pillow
+      - name: Synthesize approved Piper pt-PT narration without captions
+        run: |
+          set -euo pipefail
+          .venv/bin/python - <<'PY'
+          import json,sys,shutil
+          from pathlib import Path
+          sys.path.insert(0,str(Path('tools/criativos_anuncios').resolve()))
+          import render
+          from render import synthesize_voice
+          approved_revision='8aaa3c9839d2b669cb57a94e1ec92ae0928897e8'
+          render.MODEL_URL=render.MODEL_URL.replace('/resolve/main/','/resolve/'+approved_revision+'/')
+          render.CONFIG_URL=render.CONFIG_URL.replace('/resolve/main/','/resolve/'+approved_revision+'/')
+          request=json.loads(Path('ads/requests/lowcost-site-demo-30s-20261208.json').read_text())
+          assert request['voice_profile']=='piper-original-ptpt'
+          data={'voice':{'profile':request['voice_profile'],
+                         'model':'pt_PT-tugao-medium',
+                         'sentences':request['voice_sentences'],
+                         **request['voice_settings']}}
+          out=Path('ad-output')
+          out.mkdir()
+          try:
+              wav,starts,timing,total=synthesize_voice(data,out,supplied=None)
+          except ValueError:
+              import hashlib
+              model=out/'pt_PT-tugao-medium.onnx'
+              if model.exists(): print('DOWNLOADED_MODEL_BYTES='+str(model.stat().st_size)+' SHA256='+hashlib.sha256(model.read_bytes()).hexdigest())
+              raise
+          shutil.copyfile(wav,out/'voice_ptpt.wav')
+          (out/'voice_timing.json').write_text(json.dumps({'duration':total,'starts':starts,
+              'segments':timing,'model':'pt_PT-tugao-medium','captions':False},ensure_ascii=False,indent=2))
+          print('VOICE_DURATION_SECONDS='+str(round(total,3)))
+          print('VOICE_MODEL=pt_PT-tugao-medium')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lowcost-walkthrough-approved-male-voice
+          path: |
+            ad-output/voice_ptpt.wav
+            ad-output/voice_timing.json
+          retention-days: 7
+          if-no-files-found: error

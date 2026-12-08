@@ -34,7 +34,13 @@ jobs:
                          **request['voice_settings']}}
           out=Path('ad-output')
           out.mkdir()
-          wav,starts,timing,total=synthesize_voice(data,out,supplied=None)
+          try:
+              wav,starts,timing,total=synthesize_voice(data,out,supplied=None)
+          except ValueError:
+              import hashlib
+              model=out/'pt_PT-tugao-medium.onnx'
+              if model.exists(): print('DOWNLOADED_MODEL_BYTES='+str(model.stat().st_size)+' SHA256='+hashlib.sha256(model.read_bytes()).hexdigest())
+              raise
           shutil.copyfile(wav,out/'voice_ptpt.wav')
           (out/'voice_timing.json').write_text(json.dumps({'duration':total,'starts':starts,
               'segments':timing,'model':'pt_PT-tugao-medium','captions':False},ensure_ascii=False,indent=2))

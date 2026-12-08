@@ -25,7 +25,11 @@ jobs:
           import json,sys,shutil
           from pathlib import Path
           sys.path.insert(0,str(Path('tools/criativos_anuncios').resolve()))
+          import render
           from render import synthesize_voice
+          approved_revision='8aaa3c9839d2b669cb57a94e1ec92ae0928897e8'
+          render.MODEL_URL=render.MODEL_URL.replace('/resolve/main/','/resolve/'+approved_revision+'/')
+          render.CONFIG_URL=render.CONFIG_URL.replace('/resolve/main/','/resolve/'+approved_revision+'/')
           request=json.loads(Path('ads/requests/lowcost-site-demo-30s-20261208.json').read_text())
           assert request['voice_profile']=='piper-original-ptpt'
           data={'voice':{'profile':request['voice_profile'],

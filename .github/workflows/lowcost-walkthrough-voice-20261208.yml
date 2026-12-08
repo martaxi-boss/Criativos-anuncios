@@ -51,7 +51,6 @@ jobs:
           print('VOICE_DURATION_SECONDS='+str(round(total,3)))
           print('VOICE_MODEL=pt_PT-tugao-medium')
           PY
-          ffprobe -v error -show_entries stream=codec_name,sample_rate,channels:format=duration -of json ad-output/voice_ptpt.wav
       - uses: actions/upload-artifact@v4
         with:
           name: lowcost-walkthrough-approved-male-voice

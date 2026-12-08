@@ -1,0 +1,21 @@
+{
+  "id": "lowcost-site-demo-30s-20261208",
+  "source_url": "https://www.lowcost-europa.eu/pt/",
+  "target_duration_seconds": 30,
+  "voice_profile": "piper-original-ptpt",
+  "voice_settings": {
+    "length_scale": 1.17,
+    "intro_pause_s": 0.35,
+    "between_pause_s": 0.46,
+    "outro_pause_s": 1.15
+  },
+  "voice_sentences": [
+    "Procura equipamentos de estética profissional? Comece pela Lowcost Europa.",
+    "Explore cavitação, Aqua Facial, pressoterapia, HIFU e laser díodo, por especialidade.",
+    "Abra a montra e consulte imagens e preços observados de cada oferta.",
+    "Filtre e compare até três equipamentos. Confirme preço, entrega e condições no parceiro.",
+    "Na Lowcost Europa, a escolha é sua. Visite lowcost-europa ponto eu."
+  ],
+  "publish": false,
+  "commercial_release": false
+}
